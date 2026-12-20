@@ -5,3 +5,4 @@ site/
 *.zip
 *.png
 check.cjs
+/pet-packs/

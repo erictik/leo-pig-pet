@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>捏捏猪</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>桌边小伙伴</title>
 <style>
 @font-face{font-family:pig;src:url(pig.woff2);font-display:swap}
 
@@ -11,52 +11,99 @@ output{background:#fffdf4;border:2.5px solid;border-radius:24px;padding:10px 19p
 output{position:relative;cursor:auto}output:after{content:'';position:absolute;width:14px;height:14px;background:#fffdf4;bottom:-9px;left:46%;transform:rotate(45deg);border:solid;border-width:0 2px 2px 0}
 svg{width:96vw;max-width:54vh;touch-action:none;cursor:grab;overflow:visible}
 footer{font-size:14px;color:#926552}
-#body,#hop{transform-origin:180px 284px;animation:breathe 3.7s ease-in-out infinite}
-#hop{animation:none}
+[data-node=body],[data-node=hop]{transform-origin:180px 284px;animation:breathe 3.7s ease-in-out infinite}
+[data-node=hop]{animation:none}
 @keyframes breathe{50%{transform:scale(1.012,.975)}}
-#ear{transform-origin:114px 79px;animation:twitch 5s infinite}
+[data-node=ear]{transform-origin:114px 79px;animation:twitch 5s infinite}
 @keyframes twitch{73%,81%{transform:rotate(0)}77%{transform:rotate(12deg)}}
-#eyes{transform-origin:180px 160px;animation:blink 4s infinite}
+[data-node=eyes]{transform-origin:180px 160px;animation:blink 4s infinite}
 @keyframes blink{46%,51%{transform:scaleY(1)}48%{transform:scaleY(.06)}}
-#happy,#star,#nap,#spiral,#back,.joy #eyes,.sleep #eyes,.dizzy #eyes,.mad #face{display:none}
-.joy #happy,.joy #star,.sleep #nap,.dizzy #spiral,.mad #back{display:block}
-#nose{transform-origin:180px 162px}
-.pop #nose{animation:squish .5s}
+[data-node=happy],[data-node=star],[data-node=nap],[data-node=spiral],[data-node=back],.joy [data-node=eyes],.sleep [data-node=eyes],.dizzy [data-node=eyes],.mad [data-node=face]{display:none}
+.joy [data-node=happy],.joy [data-node=star],.sleep [data-node=nap],.dizzy [data-node=spiral],.mad [data-node=back]{display:block}
+[data-node=nose]{transform-origin:180px 162px}
+.pop [data-node=nose]{animation:squish .5s}
 @keyframes squish{30%{transform:scale(1.3,.68)}65%{transform:scale(.9,1.16)}}
-.jump #hop{animation:hop .64s}
+.jump [data-node=hop]{animation:hop .64s}
 @keyframes hop{15%{transform:scale(1.1,.86)}48%{transform:translateY(-46px) rotate(-7deg)}82%{transform:scale(1.08,.89)}}
-.mad #hop{animation:turn .4s}
+.mad [data-node=hop]{animation:turn .4s}
 @keyframes turn{50%{transform:scaleX(.1)}}
-.dizzy #hop{animation:wobble .45s ease-in-out 4}
+.dizzy [data-node=hop]{animation:wobble .45s ease-in-out 4}
 @keyframes wobble{25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}
-#bubble{transform-origin:195px 165px;animation:puff 3s infinite}
+[data-node=bubble]{transform-origin:195px 165px;animation:puff 3s infinite}
 @keyframes puff{0%,100%{transform:scale(.1)}60%{transform:scale(1)}}
-</style>
-<main><header><h1>捏捏猪</h1><small>LEO • PIG CLUB</small></header>
-<output id="say">嘘… 我的鼻子有开关！</output>
-<svg viewBox="0 0 360 322" id="scene" xmlns="http://www.w3.org/2000/svg" aria-label="摸头、戳鼻子或拖动小猪">
+
+main{touch-action:none;position:relative;overflow:hidden}
+section{line-height:0;z-index:1;position:relative}
+aside{position:absolute;top:5%;font:14px pig,system-ui;color:#583d36;z-index:2;pointer-events:none}
+time{display:none}
+.wide{width:100vw;background:linear-gradient(#b9d9d6,#fff1c9 76%,#abc58d 76%,#d7dc9f);padding:0}
+.wide:before,.wide:after{content:"";position:absolute;bottom:19%;background:#91bb91;width:80%;height:30%;border-radius:50% 65% 0 0;left:-20%;transform:rotate(6deg)}
+.wide:after{left:39%;background:#b8cf93;height:26%;transform:rotate(-7deg)}
+.wide header,.wide footer,.wide output{display:none}
+.wide time{display:block;position:absolute;left:9%;top:16%;font:600 16vh/1 system-ui;letter-spacing:-.07em;color:#395955;font-variant-numeric:tabular-nums}
+.wide article{position:absolute;bottom:10%;left:55%;transition:left 6s ease-in-out}
+.wide svg{width:58vh;max-width:44vw}
+.wide.roam article{left:8%}
+.wide.roam time{opacity:.56}
+.rotated{position:absolute;top:50%;left:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
+.rotated svg{width:58vw;max-width:44vh}
+.rotated time{font-size:16vw}
+[data-node=scene].cat [data-node=pink],[data-node=scene].cat [data-node=nose] ellipse{display:none}
+[data-node=scene].cat [data-node=nose] path{stroke:#49291f;stroke-width:3}
+[data-node=scene].cat [data-node=nose]{pointer-events:bounding-box}
+@media(prefers-reduced-motion:reduce){.wide article{transition:none}}
+
+article{display:flex;justify-content:center;align-items:center}
+.multi article svg{width:46vw}
+.wide.multi article{left:27%;bottom:7%}
+.wide.multi.roam article{left:5%}
+.wide.multi article svg{width:51vh;max-width:35vw}
+.rotated.multi article svg{width:51vw;max-width:35vh}
+.wide.multi time{top:9%;font-size:13vh}
+.rotated.multi time{font-size:13vw}
+[hidden]{display:none!important}
+#gear,#prefs{position:absolute;z-index:5;background:#fffdf4;color:#543a2c;border:2px solid #714c38;box-shadow:0 3px #714c38;border-radius:22px;font:16px pig,system-ui}
+#gear{top:6%;left:5%;width:44px;height:44px;padding:8px}
+#gear svg{width:24px;height:24px;max-width:none;cursor:pointer}
+#prefs{left:50%;top:50%;transform:translate(-50%,-50%);padding:15px 22px;width:265px;max-height:90%;overflow:auto;touch-action:pan-y;text-align:left}
+#prefs label{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px dashed #ddc5ac}
+#prefs input{width:22px;height:22px;accent-color:#ad5251}
+#prefs button{float:right;border:none;background:transparent;font-size:20px;color:inherit}
+#prefs b{display:block;margin:4px 0 14px}
+#prefs span{font-size:12px;color:#785747}
+.wide #gear{top:auto;bottom:4%;left:2%}
+aside{z-index:7}
+article section svg{max-width:100%}.wide article section{width:auto}.wide article{align-items:flex-end}.wide.roam.multi article{left:9%}main.wide #prefs label{padding:5px 0}main.multi article section{flex:none}main.multi article section svg{max-width:100%}main.wide.multi article{width:70%} main.wide.multi section{flex:1;text-align:center}main.wide.multi section svg{max-width:100%}main.wide article section[hidden]{display:none!important}</style>
+<main><button id="gear" aria-label="设置" aria-expanded="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path stroke-linejoin="round" d="M10 2h4l1 3 2 1 3-.5 2 3-2 3v1l2 3-2 3-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3 2-3v-1l-2-3 2-3 3 .5 2-1Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<div id="prefs" hidden><button id="close" aria-label="关闭">×</button><b>陪伴设置</b><div id="choices"></div>
+<label>横屏陪伴<input type="checkbox" id="land"></label>
+<label>保持常亮<input type="checkbox" id="light" checked></label>
+<label>互动声音<input type="checkbox" id="sound" checked></label>
+<span id="status">常亮取决于设备支持</span></div><time></time><aside aria-live="polite"></aside><header><h1>捏捏猪</h1><small>LEO PET CLUB</small></header>
+<output id="say">摸摸头  戳戳鼻子</output>
+<article><section><svg viewBox="0 0 360 322" data-node="scene" xmlns="http://www.w3.org/2000/svg" aria-label="小猪">
 <ellipse cx="180" cy="282" rx="142" ry="14" fill="#edd2b6"/>
-<g stroke="#49291f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="#ffddce">
-<g id="pet"><g id="hop"><g id="body">
-<g id="upright"><path d="M213 83Q313-18 292 117Z"/><path d="M239 83Q284 41 277 101Z" stroke="none" fill="#ffbba9"/></g>
-<path d="M100 82C145 67 190 69 219 75C294 91 325 173 328 222Q332 282 279 282L82 283Q24 283 31 217C35 172 51 119 100 82Z"/>
-<g id="flop"><path id="ear" d="M135 74C99 46 46 83 34 122C23 163 88 150 119 87"/></g>
-<g id="face" stroke="none" fill="#49291f">
+<g data-node="coat" stroke="#49291f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="#ffddce">
+<g data-node="pet"><g data-node="hop"><g data-node="body">
+<g data-node="upright"><path d="M213 83Q313-18 292 117Z"/><path data-node="pink" d="M239 83Q284 41 277 101Z" stroke="none" fill="#ffbba9"/></g>
+<path data-node="outline" d="M100 82C145 67 190 69 219 75C294 91 325 173 328 222Q332 282 279 282L82 283Q24 283 31 217C35 172 51 119 100 82Z"/>
+<g data-node="flop"><path data-node="ear" d="M135 74C99 46 46 83 34 122C23 163 88 150 119 87"/></g>
+<g data-node="face" stroke="none" fill="#49291f">
 <g fill="#ffc6b6"><ellipse cx="89" cy="187" rx="19" ry="11"/><ellipse cx="271" cy="187" rx="19" ry="11"/></g>
-<g id="eyes"><circle cx="110" cy="160" r="7"/><circle cx="250" cy="160" r="7"/></g>
+<g data-node="eyes"><circle cx="110" cy="160" r="7"/><circle cx="250" cy="160" r="7"/></g>
 <g stroke="#49291f" stroke-width="5" fill="none">
-<path id="happy" d="M99 161q11-17 22 0M239 161q11-17 22 0"/>
-<path id="spiral" d="M110 160c0-10 13 0 3 6s-21-11-9-18q15-7 21 9M250 160c0-10 13 0 3 6s-21-11-9-18q15-7 21 9"/>
+<path data-node="happy" d="M99 161q11-17 22 0M239 161q11-17 22 0"/>
+<path data-node="spiral" d="M110 160c0-10 13 0 3 6s-21-11-9-18q15-7 21 9M250 160c0-10 13 0 3 6s-21-11-9-18q15-7 21 9"/>
 <path d="M171 198q9 13 18 0"/></g>
-<g id="snout"><g id="nose"><path fill="#ffa69a" d="M135 167C136 124 225 124 225 167Q225 188 180 187Q134 188 135 167Z"/><ellipse cx="164" cy="163" rx="5.5" ry="8"/><ellipse cx="196" cy="163" rx="5.5" ry="8"/></g></g>
-<g id="nap" stroke="#49291f" stroke-width="5" fill="none"><path d="M99 160q11 11 22 0M239 160q11 11 22 0"/><circle id="bubble" cx="218" cy="140" r="30" stroke="#96c9dc" stroke-width="3" fill="#dbf7ff" fill-opacity=".85"/></g>
+<g data-node="snout"><g data-node="nose"><path fill="#ffa69a" d="M135 167C136 124 225 124 225 167Q225 188 180 187Q134 188 135 167Z"/><ellipse cx="164" cy="163" rx="5.5" ry="8"/><ellipse cx="196" cy="163" rx="5.5" ry="8"/></g></g>
+<g data-node="nap" stroke="#49291f" stroke-width="5" fill="none"><path d="M99 160q11 11 22 0M239 160q11 11 22 0"/><circle data-node="bubble" cx="218" cy="140" r="30" stroke="#96c9dc" stroke-width="3" fill="#dbf7ff" fill-opacity=".85"/></g>
 </g>
-<path id="back" d="M148 197c-16-50 57-58 47-18s-54-2-11-13q22-6 34 14" fill="none"/>
-<path d="M110 258q-13 36 14 30t15-33M221 255q-14 33 14 33t15-30" fill="#ffb5a5"/>
-</g><path id="star" fill="#ff7a7e" stroke-width="4" d="M180 52Q144 30 160 18Q171 11 180 23Q189 11 200 18Q216 30 180 52Z"/>
-</g></g></g></svg>
+<path data-node="back" d="M148 197c-16-50 57-58 47-18s-54-2-11-13q22-6 34 14" fill="none"/>
+<path data-node="feet" d="M110 258q-13 36 14 30t15-33M221 255q-14 33 14 33t15-30" fill="#ffb5a5"/>
+</g><path data-node="star" fill="#ff7a7e" stroke-width="4" d="M180 52Q144 30 160 18Q171 11 180 23Q189 11 200 18Q216 30 180 52Z"/>
+</g></g></g></svg></section></article>
 <footer>戳戳鼻子 · 来回摸头 · 左右拖动</footer>
-</main><script src="app.js"></script></html>
+</main><div hidden id="packs">PACK_DATA</div><script src="app.js"></script></html>
 <!--
 Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile)
 

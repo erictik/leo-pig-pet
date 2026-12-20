@@ -1,6 +1,7 @@
 interface Frame {y:number;z:number}
 interface Options {miniToolEnv?:{buildVersion?:number|string}}
 interface Bridge {
+ setKeepScreenOn(o:{keepScreenOn:boolean}):Promise<void>
  getLaunchOptions():Promise<Options>
  vibrateShort(o:{type:string}):Promise<void>
  startGyroscope(o:{interval:string}):Promise<void>
@@ -10,8 +11,6 @@ interface Bridge {
 }
 interface Window {xhs?:{launchOptions?:Options;miniTool?:Bridge}}
 const el=(id:string)=>document.getElementById(id)!
-const scene=el('scene'),say=el('say')
-let reset=0,nap=0,center=0,count=0,last=0,angle=0
 let audio:AudioContext|undefined,api:Bridge|undefined
 function grunt(high:boolean){
  try{
@@ -32,8 +31,27 @@ function grunt(high:boolean){
   }
  }catch{}
 }
+const room=document.querySelector('main')!
+const clock=document.querySelector('time')!
+const notice=document.querySelector('aside')!
+let rotated=false,manual=false,messageTimer=0
+function message(text:string){
+ notice.textContent=text
+ clearTimeout(messageTimer)
+ messageTimer=window.setTimeout(()=>notice.textContent='',3200)
+}
+const packs:Record<string,string>[]=JSON.parse(el('packs').textContent!)
+
+const light=el('light') as HTMLInputElement
+const land=el('land') as HTMLInputElement
+const sound=el('sound') as HTMLInputElement
+const say=el('say')
+function createPet(root:HTMLElement,i:number){
+ const el=(id:string)=>root.querySelector<HTMLElement>('[data-node='+id+']')!
+ const scene=el('scene'),currentId=packs[i].id
+let reset=0,nap=0,center=0,count=0,last=0,angle=0
 function pose(kind:string,msg:string){
- scene.setAttribute('class',kind)
+ scene.setAttribute('class',kind+(currentId==='sun-cat'?' cat':''))
  say.textContent=msg
 }
 function rest(){
@@ -45,7 +63,7 @@ function react(kind:string,msg:string){
  rest()
  pose(kind,msg)
  reset=window.setTimeout(()=>pose('','再陪我玩一会儿嘛～'),kind==='mad'?3800:1800)
- grunt(kind==='joy jump')
+ if(sound.checked)grunt(kind==='joy jump')
  try{api?.vibrateShort({type:'medium'}).catch(()=>{})}catch{}
 }
 rest()
@@ -110,7 +128,7 @@ scene.onpointerdown=e=>{
  if(down)return
  scene.setPointerCapture(e.pointerId)
  const box=scene.getBoundingClientRect()
- down={id:e.pointerId,x:e.clientX,y:e.clientY,head:e.clientY<box.top+box.width*.385,moved:false,px:e.clientX,time:e.timeStamp}
+ down={id:e.pointerId,x:e.clientX,y:e.clientY,head:rotated?box.right-e.clientX<box.height*.385:e.clientY<box.top+box.width*.385,moved:false,px:e.clientX,time:e.timeStamp}
  pull=el('nose').contains(e.target as Node)
  angle=0;rest()
  if(scene.classList.contains('sleep'))pose('','哼唧！')
@@ -119,8 +137,8 @@ scene.onpointerdown=e=>{
 function rub(){react('joy','呼噜噜… 手别停呀 ♡')}
 scene.onpointermove=e=>{
  if(!down||down.id!==e.pointerId)return
- const scale=360/scene.getBoundingClientRect().width
- const x=(e.clientX-down.x)*scale,y=(e.clientY-down.y)*scale
+ const scale=360/scene.clientWidth
+ const x=(rotated?e.clientY-down.y:e.clientX-down.x)*scale,y=(rotated?down.x-e.clientX:e.clientY-down.y)*scale
  if(!down.moved&&Math.abs(x)+Math.abs(y)<6)return
  if(!down.moved&&down.head)rub()
  down.moved=true
@@ -142,11 +160,91 @@ function release(e:PointerEvent){
 }
 scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=release
 function frame(f:Frame){
- if(down||!Number.isFinite(f.z)||!Number.isFinite(f.y))return
+ if(root.hidden||down||!Number.isFinite(f.z)||!Number.isFinite(f.y))return
  const speed=Math.abs(f.z)>Math.abs(f.y)?-f.z:f.y
  shake(speed,2.6)
  if(Math.abs(speed)>.06)tilt(angle*.89+speed*3.5)
 }
+ const pack=packs[i]
+
+ const layers:Record<string,string>={rightEar:'[data-node=upright] path',body:'[data-node=outline]',leftEar:'[data-node=ear]',nose:'[data-node=nose] path',feet:'[data-node=feet]',tail:'[data-node=back]'}
+ for(const key of Object.keys(layers))root.querySelector(layers[key])!.setAttribute('d',pack[key])
+ el('coat').setAttribute('fill',pack.color)
+ root.querySelector('[data-node=nose] path')!.setAttribute('fill',pack.accent)
+ el('feet').setAttribute('fill',pack.accent)
+
+ scene.setAttribute('aria-label',pack.name)
+ clearTimeout(reset);count=0;pose('','摸摸头  戳戳鼻子');rest()
+
+ return {frame,tilt,shake,root,busy:()=>!!down,wake:()=>{pose('','哼唧！');rest()}}
+}
+const template=document.querySelector('section')!
+const pets=packs.map((pack,i)=>{
+ const root=i?template.cloneNode(true) as HTMLElement:template
+ if(i)document.querySelector('article')!.appendChild(root)
+ const pet=createPet(root,i)
+ const label=document.createElement('label')
+ const check=document.createElement('input')
+ check.type='checkbox';check.checked=i<2;root.hidden=!check.checked
+ label.textContent=pack.name+' · '+pack.author
+ label.appendChild(check)
+ check.onchange=()=>{
+  if(!check.checked&&pets.filter(p=>!p.root.hidden).length===1){
+   check.checked=true;message('至少保留一只宠物');return
+  }
+  root.hidden=!check.checked
+  layout()
+ }
+ el('choices').appendChild(label)
+ return pet
+})
+function frame(f:Frame){for(const pet of pets)pet.frame(f)}
+function tilt(a:number){for(const pet of pets)if(!pet.root.hidden)pet.tilt(a)}
+function shake(v:number,n:number){for(const pet of pets)if(!pet.root.hidden&&!pet.busy())pet.shake(v,n)}
+function toggleSettings(){
+ const panel=el('prefs')
+ panel.hidden=!panel.hidden
+ el('gear').setAttribute('aria-expanded',String(!panel.hidden))
+}
+el('gear').onclick=el('close').onclick=toggleSettings
+land.onchange=()=>{manual=land.checked;layout()}
+function layout(){
+ const visible=pets.filter(p=>!p.root.hidden)
+ room.classList.toggle('multi',visible.length>1)
+ document.querySelector('h1')!.textContent=visible.length>1?'桌边小伙伴':packs[pets.indexOf(visible[0])].name
+ const limit=91/visible.length
+ for(const pet of visible)pet.root.style.maxWidth=limit+(manual&&innerHeight>innerWidth?'vh':'vw')
+ rotated=manual&&innerHeight>innerWidth
+ room.classList.toggle('rotated',rotated)
+ room.classList.toggle('wide',rotated||innerWidth>innerHeight)
+}
+layout()
+window.addEventListener('resize',layout)
+function tick(){
+ const date=new Date()
+ clock.textContent=('0'+date.getHours()).slice(-2)+':'+('0'+date.getMinutes()).slice(-2)
+ window.setTimeout(tick,60000-date.getSeconds()*1000-date.getMilliseconds())
+}
+tick()
+setInterval(()=>{
+ if(!document.hidden&&!pets.some(p=>p.busy())&&room.classList.contains('wide')){
+  room.classList.toggle('roam')
+  for(const pet of pets)if(!pet.root.hidden)pet.wake()
+ }
+},48000)
+function bindScreen(set:(on:boolean)=>Promise<unknown>){
+ let queue=Promise.resolve()
+ function sync(){
+  const on=!document.hidden&&light.checked
+  queue=queue.then(async()=>{
+   try{await set(on);el('status').textContent=on?'已开启屏幕常亮':'常亮已关闭'}catch{el('status').textContent='未能开启常亮，请检查设备设置'}
+  })
+ }
+ light.onchange=sync
+ document.addEventListener('visibilitychange',sync)
+ sync()
+}
+
 let running=false
 async function syncMotion(){
  if(!api||running===!document.hidden)return
@@ -158,7 +256,6 @@ async function syncMotion(){
   try{
    api.onGyroscopeChange(frame)
    await api.startGyroscope({interval:'ui'})
-   document.querySelector('footer')!.textContent='轻轻转动手机 · 来回摸头 · 戳戳鼻子'
   }catch{running=false;api.offGyroscopeChange(frame)}
  }
 }
@@ -169,7 +266,10 @@ async function init(){
  const v=Number(opts.miniToolEnv?.buildVersion)
  if(!Number.isSafeInteger(v)||v<9500000)return
  api=x.miniTool
+ if(v>=9550000&&typeof api.setKeepScreenOn==='function')bindScreen(on=>api!.setKeepScreenOn({keepScreenOn:on}))
  document.addEventListener('visibilitychange',()=>syncMotion().catch(()=>{}))
  await syncMotion()
 }
+
+
 init().catch(()=>{})
