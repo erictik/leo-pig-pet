@@ -1,13 +1,23 @@
 interface OrientationAccess {requestPermission?:()=>Promise<string>}
+let previousGamma=0,previousTime=0,lastForce=-1000
 function follow(event:DeviceOrientationEvent){
- if(event.gamma!==null&&!down)tilt(event.gamma*.7)
+ if(event.gamma===null||down||document.hidden)return
+ const dt=event.timeStamp-previousTime
+ const diff=event.gamma-previousGamma
+ if(performance.now()-lastForce>700&&dt>0&&dt<200&&Math.abs(diff)<90)shake(diff/dt,.16)
+ previousGamma=event.gamma;previousTime=event.timeStamp
+ tilt(event.gamma*.72)
 }
-const permission=(window.DeviceOrientationEvent as OrientationAccess|undefined)?.requestPermission
-if(permission){
+function acceleration(event:DeviceMotionEvent){
+ const x=event.acceleration?.x??0
+ if(!down&&!document.hidden&&Math.abs(x)>11){lastForce=performance.now();shake(x,11)}
+}
+function enable(sensor:OrientationAccess|undefined,listen:()=>void){
+ if(!sensor)return
+ if(!sensor.requestPermission){listen();return}
  scene.addEventListener('pointerdown',async()=>{
-  try{
-   if(await permission.call(window.DeviceOrientationEvent)==='granted')
-    window.addEventListener('deviceorientation',follow)
-  }catch{}
+  try{if(await sensor.requestPermission?.()==='granted')listen()}catch{}
  },{once:true})
-}else window.addEventListener('deviceorientation',follow)
+}
+enable(window.DeviceOrientationEvent as OrientationAccess,()=>window.addEventListener('deviceorientation',follow))
+enable(window.DeviceMotionEvent as OrientationAccess,()=>window.addEventListener('devicemotion',acceleration))

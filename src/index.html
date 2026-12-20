@@ -10,54 +10,51 @@ small{display:block;font:bold 11px monospace;letter-spacing:4px;margin-top:7px}
 output{background:#fffdf4;border:2.5px solid;border-radius:24px;padding:10px 19px;font:inherit;color:inherit;box-shadow:0 4px #402622;cursor:pointer}
 output{position:relative;cursor:auto}output:after{content:'';position:absolute;width:14px;height:14px;background:#fffdf4;bottom:-9px;left:46%;transform:rotate(45deg);border:solid;border-width:0 2px 2px 0}
 svg{width:96vw;max-width:54vh;touch-action:none;cursor:grab;overflow:visible}
-#pet,#nose,#ears{transform-origin:180px 226px;transition:transform .15s}
-#nose{transform-origin:180px 183px}
-#eyes{transform-origin:180px 149px;animation:blink 4s infinite}
-@keyframes blink{46%,50%{transform:scaleY(1)}48%{transform:scaleY(.06)}}
-#happy,#star{opacity:0}.joy #happy,.joy #star{opacity:1}.joy #eyes{opacity:0}
-.joy #ears{transform:scaleX(1.06) translateY(-9px)}
-.pop #nose{transform:scale(1.22,.76)}
-.jump #pet{animation:hop .48s}
-@keyframes hop{40%{transform:translateY(-38px) rotate(-9deg)}85%{transform:scale(1.08,.89)}}
-footer{font-size:14px;color:#815747}
-#body{transform-origin:180px 263px;animation:breathe 3s ease-in-out infinite}
-@keyframes breathe{50%{transform:scale(1.015,.97)}}
-#ears path{transform-origin:180px 105px;animation:wiggle 5s infinite}
-@keyframes wiggle{72%,80%{transform:rotate(0)}76%{transform:rotate(5deg)}}
-#nap,#back{display:none}
-.sleep #eyes,.mad #front{display:none}
-.sleep #nap,.mad #back{display:block}
-.sleep #body{animation-duration:4s}
-#bubble{transform-origin:198px 182px;animation:puff 3s infinite}
-@keyframes puff{0%,100%{transform:scale(.2)}65%{transform:scale(1.1)}}
-.mad #body{animation:turn .35s}
+footer{font-size:14px;color:#926552}
+#body,#hop{transform-origin:180px 284px;animation:breathe 3.7s ease-in-out infinite}
+#hop{animation:none}
+@keyframes breathe{50%{transform:scale(1.012,.975)}}
+#ear{transform-origin:114px 79px;animation:twitch 5s infinite}
+@keyframes twitch{73%,81%{transform:rotate(0)}77%{transform:rotate(12deg)}}
+#eyes{transform-origin:180px 160px;animation:blink 4s infinite}
+@keyframes blink{46%,51%{transform:scaleY(1)}48%{transform:scaleY(.06)}}
+#happy,#star,#nap,#spiral,#back,.joy #eyes,.sleep #eyes,.dizzy #eyes,.mad #face{display:none}
+.joy #happy,.joy #star,.sleep #nap,.dizzy #spiral,.mad #back{display:block}
+#nose{transform-origin:180px 162px}
+.pop #nose{animation:squish .5s}
+@keyframes squish{30%{transform:scale(1.3,.68)}65%{transform:scale(.9,1.16)}}
+.jump #hop{animation:hop .64s}
+@keyframes hop{15%{transform:scale(1.1,.86)}48%{transform:translateY(-46px) rotate(-7deg)}82%{transform:scale(1.08,.89)}}
+.mad #hop{animation:turn .4s}
 @keyframes turn{50%{transform:scaleX(.1)}}
+.dizzy #hop{animation:wobble .45s ease-in-out 4}
+@keyframes wobble{25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}
+#bubble{transform-origin:195px 165px;animation:puff 3s infinite}
+@keyframes puff{0%,100%{transform:scale(.1)}60%{transform:scale(1)}}
 </style>
 <main><header><h1>捏捏猪</h1><small>LEO • PIG CLUB</small></header>
 <output id="say">嘘… 我的鼻子有开关！</output>
-<svg viewBox="0 0 360 310" id="scene" xmlns="http://www.w3.org/2000/svg" aria-label="粉色小猪，戳鼻子或滑动摸头">
-<g stroke="#402622" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#ffbdc8">
-<ellipse cx="180" cy="269" rx="139" ry="29" fill="#acd59d"/>
-<ellipse cx="180" cy="270" rx="98" ry="15" fill="#81b778" stroke="none"/>
-<path d="M25 237l-7 -9m15 7 1 -13M329 241l8 -12" stroke="#67975a"/>
-<g id="pet"><g id="body">
-<path d="M254 237c43 15 55-28 35-24s4 36 28 7" fill="none"/>
-<ellipse cx="180" cy="215" rx="90" ry="59"/>
-<path d="M110 240q-35 20-8 38 28 10 35-19M250 240q35 20 8 38-28 10-35-19" fill="#f18a98"/>
-<path d="M132 219q-13 42 12 40t20-36M228 219q13 42-12 40t-20-36"/>
-<g id="ears" fill="#ff92a4"><path d="M65 121Q7 35 65 33Q109 31 135 70ZM295 121Q353 35 295 33Q251 31 225 70Z"/></g>
-<path d="M180 48C101 48 52 95 49 160Q40 238 180 232Q320 238 311 160C308 95 259 48 180 48Z"/>
-<g id="front"><path d="M102 90q15-13 36-16" stroke="#ffe4e4" stroke-width="10"/>
-<g fill="#ff8997" stroke="none"><ellipse cx="91" cy="174" rx="21" ry="12"/><ellipse cx="269" cy="174" rx="21" ry="12"/></g>
-<g id="eyes" fill="#35201e" stroke="none"><ellipse cx="115" cy="146" rx="9" ry="13"/><ellipse cx="245" cy="146" rx="9" ry="13"/><g fill="white"><circle cx="112" cy="141" r="3"/><circle cx="242" cy="141" r="3"/></g></g>
-<path id="happy" d="M102 151q13-21 26 0M232 151q13-21 26 0" fill="none"/>
-<g id="nose"><rect x="131" y="153" width="98" height="57" rx="29" fill="#ff8196"/><path d="M163 177v10m34-10v10" stroke-width="10"/><path d="M151 168l7-4" stroke="#ffd2ce"/></g>
-<g id="nap"><path d="M101 146q14 14 28 0M231 146q14 14 28 0" fill="none"/><g id="bubble"><circle cx="220" cy="158" r="30" fill="#d4f6ff" fill-opacity=".8" stroke-width="3"/><path d="M225 138l8 6" stroke="white"/></g></g></g>
-<g id="back"><path d="M177 175c-47-6-16-52 7-23s-23 49-5 9q16-27 45-9" stroke-width="9" fill="none"/></g></g>
+<svg viewBox="0 0 360 322" id="scene" xmlns="http://www.w3.org/2000/svg" aria-label="摸头、戳鼻子或拖动小猪">
+<ellipse cx="180" cy="282" rx="142" ry="14" fill="#edd2b6"/>
+<g stroke="#49291f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="#ffddce">
+<g id="pet"><g id="hop"><g id="body">
+<g id="upright"><path d="M213 83Q313-18 292 117Z"/><path d="M239 83Q284 41 277 101Z" stroke="none" fill="#ffbba9"/></g>
+<path d="M100 82C145 67 190 69 219 75C294 91 325 173 328 222Q332 282 279 282L82 283Q24 283 31 217C35 172 51 119 100 82Z"/>
+<g id="flop"><path id="ear" d="M135 74C99 46 46 83 34 122C23 163 88 150 119 87"/></g>
+<g id="face" stroke="none" fill="#49291f">
+<g fill="#ffc6b6"><ellipse cx="89" cy="187" rx="19" ry="11"/><ellipse cx="271" cy="187" rx="19" ry="11"/></g>
+<g id="eyes"><circle cx="110" cy="160" r="7"/><circle cx="250" cy="160" r="7"/></g>
+<g stroke="#49291f" stroke-width="5" fill="none">
+<path id="happy" d="M99 161q11-17 22 0M239 161q11-17 22 0"/>
+<path id="spiral" d="M110 160c0-10 13 0 3 6s-21-11-9-18q15-7 21 9M250 160c0-10 13 0 3 6s-21-11-9-18q15-7 21 9"/>
+<path d="M171 198q9 13 18 0"/></g>
+<g id="snout"><g id="nose"><path fill="#ffa69a" d="M135 167C136 124 225 124 225 167Q225 188 180 187Q134 188 135 167Z"/><ellipse cx="164" cy="163" rx="5.5" ry="8"/><ellipse cx="196" cy="163" rx="5.5" ry="8"/></g></g>
+<g id="nap" stroke="#49291f" stroke-width="5" fill="none"><path d="M99 160q11 11 22 0M239 160q11 11 22 0"/><circle id="bubble" cx="218" cy="140" r="30" stroke="#96c9dc" stroke-width="3" fill="#dbf7ff" fill-opacity=".85"/></g>
 </g>
-<path id="star" fill="#ff677a" d="M180 37Q145 17 160 5Q171-2 180 10Q189-2 200 5Q215 17 180 37Z"/>
-<path fill="#ffda68" stroke-width="3" d="M24 133q1 17 14 19-13 3-14 20-3-17-15-20 13-2 15-19M334 84q1 14 12 16-11 3-12 17-3-14-13-17 11-2 13-16"/>
-</g></svg>
+<path id="back" d="M148 197c-16-50 57-58 47-18s-54-2-11-13q22-6 34 14" fill="none"/>
+<path d="M110 258q-13 36 14 30t15-33M221 255q-14 33 14 33t15-30" fill="#ffb5a5"/>
+</g><path id="star" fill="#ff7a7e" stroke-width="4" d="M180 52Q144 30 160 18Q171 11 180 23Q189 11 200 18Q216 30 180 52Z"/>
+</g></g></g></svg>
 <footer>戳戳鼻子 · 来回摸头 · 左右拖动</footer>
 </main><script src="app.js"></script></html>
 <!--

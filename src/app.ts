@@ -10,7 +10,7 @@ interface Bridge {
 }
 interface Window {xhs?:{launchOptions?:Options;miniTool?:Bridge}}
 const el=(id:string)=>document.getElementById(id)!
-const scene=el('scene'),pet=el('pet'),say=el('say')
+const scene=el('scene'),say=el('say')
 let reset=0,nap=0,center=0,count=0,last=0,angle=0
 let audio:AudioContext|undefined,api:Bridge|undefined
 function grunt(high:boolean){
@@ -57,40 +57,95 @@ function tap(){
  else if(count===3)react('joy jump','阿嚏！谁挠我痒痒？')
  else react('joy pop',count===1?'哼唧！再戳两下？':'啊…啊…')
 }
-function tilt(a:number){
- angle=Math.max(-24,Math.min(24,a))
- pet.style.transform='rotate('+angle+'deg)'
- clearTimeout(center)
- center=window.setTimeout(()=>{angle=0;pet.style.transform=''},420)
+// Damped spring rig. Coordinates are in the SVG viewBox.
+const clamp=(v:number,n:number)=>Math.max(-n,Math.min(n,v))
+const joint=(id:string,k:number)=>{
+ const node=el(id)
+ let x=0,y=0,vx=0,vy=0
+ return (tx:number,ty:number,transform:(a:number,b:number)=>string)=>{
+  vx=(vx+(tx-x)*k)*.71
+  vy=(vy+(ty-y)*k)*.71
+  x+=vx;y+=vy
+  node.setAttribute('transform',transform(x,y))
+  return Math.abs(tx-x)+Math.abs(ty-y)+Math.abs(vx)+Math.abs(vy)
+ }
 }
-let down:{id:number;x:number;y:number;head:boolean;nose:boolean;moved:boolean}|undefined
+const torso=joint('pet',.14),face=joint('face',.22),ear=joint('flop',.095),tip=joint('upright',.12),nose=joint('snout',.19)
+const move=(x:number,y:number)=>'translate('+x+' '+y+')'
+let dx=0,dy=0,pull=false,raf=0,previous=0
+function draw(t:number){
+ if(t-previous<13){raf=requestAnimationFrame(draw);return}
+ previous=t
+ const a=dx+angle*2
+ let error=torso(a,dy,(x,y)=>move(x*.44,y*.5)+' rotate('+x*.21+' 180 245) scale(1 '+(1-y*.001)+')')
+ error+=face(a*.29,dy*.24,move)
+ error+=ear(a,dy,(x,y)=>'rotate('+(x*.43-y*.32)+' 120 78)')
+ error+=tip(a,dy,(x,y)=>'rotate('+(x*.24+y*.26)+' 248 92)')
+ error+=nose(pull?dx*.4:a*.075,pull?dy*.36:0,move)
+ raf=error>.025?requestAnimationFrame(draw):0
+}
+function render(){if(!raf)raf=requestAnimationFrame(draw)}
+let sign=0,change=0,turns=0,cooldown=0
+function shake(speed:number,threshold:number){
+ const now=performance.now()
+ if(now<cooldown||Math.abs(speed)<threshold)return
+ if(now-change>630){turns=0;sign=0}
+ if(Math.sign(speed)===sign||now-change<75)return
+ sign=Math.sign(speed);change=now
+ if(++turns>=4){
+  cooldown=now+2900;turns=0
+  react('dizzy','晕乎乎… 抱紧我！')
+ }
+}
+function tilt(a:number){
+ if(down||document.hidden)return
+ angle=clamp(a,21)
+ if(Math.abs(angle)>5&&scene.classList.contains('sleep')){pose('','哼唧！');rest()}
+ render()
+ clearTimeout(center)
+ center=window.setTimeout(()=>{angle=0;render()},650)
+}
+let down:{id:number;x:number;y:number;head:boolean;moved:boolean;px:number;time:number}|undefined
 scene.onpointerdown=e=>{
  if(down)return
  scene.setPointerCapture(e.pointerId)
- down={id:e.pointerId,x:e.clientX,y:e.clientY,nose:el('nose').contains(e.target as Node),head:e.clientY<scene.getBoundingClientRect().top+scene.clientWidth*.36,moved:false}
- if(down.nose)tap()
+ const box=scene.getBoundingClientRect()
+ down={id:e.pointerId,x:e.clientX,y:e.clientY,head:e.clientY<box.top+box.width*.385,moved:false,px:e.clientX,time:e.timeStamp}
+ pull=el('nose').contains(e.target as Node)
+ angle=0;rest()
+ if(scene.classList.contains('sleep'))pose('','哼唧！')
+ render()
 }
 function rub(){react('joy','呼噜噜… 手别停呀 ♡')}
 scene.onpointermove=e=>{
  if(!down||down.id!==e.pointerId)return
- const dx=e.clientX-down.x
- if(Math.abs(dx)+Math.abs(e.clientY-down.y)>9){
-  if(!down.moved&&down.head)rub()
-  down.moved=true
-  tilt(dx*.32)
+ const scale=360/scene.getBoundingClientRect().width
+ const x=(e.clientX-down.x)*scale,y=(e.clientY-down.y)*scale
+ if(!down.moved&&Math.abs(x)+Math.abs(y)<6)return
+ if(!down.moved&&down.head)rub()
+ down.moved=true
+ const dt=e.timeStamp-down.time
+ if(dt>=12){
+  shake((e.clientX-down.px)*scale/dt,.95)
+  down.time=e.timeStamp;down.px=e.clientX
  }
+ dx=clamp(x*.65,48);dy=clamp(y*.7,48);render()
 }
-scene.onpointerup=e=>{
+function release(e:PointerEvent){
  if(!down||down.id!==e.pointerId)return
- if(!down.nose&&!down.moved){
-  if(down.head)rub()
-  else react('joy jump','起飞！接住我呀！')
+ if(e.type==='pointerup'&&!scene.classList.contains('dizzy')){
+  if(pull)tap()
+  else if(!down.moved){if(down.head)rub();else react('joy jump','起飞！接住我呀！')}
+  else if(dy< -35)react('joy jump','起飞！接住我呀！')
  }
- down=undefined
+ down=undefined;dx=dy=0;pull=false;rest();render()
 }
-scene.onlostpointercapture=scene.onpointercancel=e=>{if(down?.id===e.pointerId)down=undefined}
+scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=release
 function frame(f:Frame){
- if(!down&&Number.isFinite(f.z)&&Number.isFinite(f.y)&&Math.abs(f.y-f.z)>.06)tilt(angle*.85+(f.y-f.z)*4)
+ if(down||!Number.isFinite(f.z)||!Number.isFinite(f.y))return
+ const speed=Math.abs(f.z)>Math.abs(f.y)?-f.z:f.y
+ shake(speed,2.6)
+ if(Math.abs(speed)>.06)tilt(angle*.89+speed*3.5)
 }
 let running=false
 async function syncMotion(){
