@@ -1,0 +1,157 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>捏捏猪</title>
+<style>
+@font-face{font-family:pig;src:url(pig.woff2);font-display:swap}
+
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff6df;color:#402622;font: bold 17px pig,system-ui;text-align:center;overflow:hidden}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:5vh 0 3vh;background:radial-gradient(#efdbba 1px,transparent 1.5px) 0 0/24px 24px}
+h1{font-size:clamp(30px,5vh,52px);margin:0;letter-spacing:4px;text-shadow:2px 3px #ffb1b1;transform:rotate(-4deg)}
+small{display:block;font:bold 11px monospace;letter-spacing:4px;margin-top:7px}
+output{background:#fffdf4;border:2.5px solid;border-radius:24px;padding:10px 19px;font:inherit;color:inherit;box-shadow:0 4px #402622;cursor:pointer}
+output{position:relative;cursor:auto}output:after{content:'';position:absolute;width:14px;height:14px;background:#fffdf4;bottom:-9px;left:46%;transform:rotate(45deg);border:solid;border-width:0 2px 2px 0}
+svg{width:96vw;max-width:54vh;touch-action:none;cursor:grab;overflow:visible}
+#pet,#nose,#ears{transform-origin:180px 226px;transition:transform .15s}
+#nose{transform-origin:180px 183px}
+#eyes{transform-origin:180px 149px;animation:blink 4s infinite}
+@keyframes blink{46%,50%{transform:scaleY(1)}48%{transform:scaleY(.06)}}
+#happy,#star{opacity:0}.joy #happy,.joy #star{opacity:1}.joy #eyes{opacity:0}
+.joy #ears{transform:scaleX(1.06) translateY(-9px)}
+.pop #nose{transform:scale(1.22,.76)}
+.jump #pet{animation:hop .48s}
+@keyframes hop{40%{transform:translateY(-38px) rotate(-9deg)}85%{transform:scale(1.08,.89)}}
+footer{font-size:14px;color:#815747}
+#body{transform-origin:180px 263px;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.015,.97)}}
+#ears path{transform-origin:180px 105px;animation:wiggle 5s infinite}
+@keyframes wiggle{72%,80%{transform:rotate(0)}76%{transform:rotate(5deg)}}
+#nap,#back{display:none}
+.sleep #eyes,.mad #front{display:none}
+.sleep #nap,.mad #back{display:block}
+.sleep #body{animation-duration:4s}
+#bubble{transform-origin:198px 182px;animation:puff 3s infinite}
+@keyframes puff{0%,100%{transform:scale(.2)}65%{transform:scale(1.1)}}
+.mad #body{animation:turn .35s}
+@keyframes turn{50%{transform:scaleX(.1)}}
+</style>
+<main><header><h1>捏捏猪</h1><small>LEO • PIG CLUB</small></header>
+<output id="say">嘘… 我的鼻子有开关！</output>
+<svg viewBox="0 0 360 310" id="scene" xmlns="http://www.w3.org/2000/svg" aria-label="粉色小猪，戳鼻子或滑动摸头">
+<g stroke="#402622" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#ffbdc8">
+<ellipse cx="180" cy="269" rx="139" ry="29" fill="#acd59d"/>
+<ellipse cx="180" cy="270" rx="98" ry="15" fill="#81b778" stroke="none"/>
+<path d="M25 237l-7 -9m15 7 1 -13M329 241l8 -12" stroke="#67975a"/>
+<g id="pet"><g id="body">
+<path d="M254 237c43 15 55-28 35-24s4 36 28 7" fill="none"/>
+<ellipse cx="180" cy="215" rx="90" ry="59"/>
+<path d="M110 240q-35 20-8 38 28 10 35-19M250 240q35 20 8 38-28 10-35-19" fill="#f18a98"/>
+<path d="M132 219q-13 42 12 40t20-36M228 219q13 42-12 40t-20-36"/>
+<g id="ears" fill="#ff92a4"><path d="M65 121Q7 35 65 33Q109 31 135 70ZM295 121Q353 35 295 33Q251 31 225 70Z"/></g>
+<path d="M180 48C101 48 52 95 49 160Q40 238 180 232Q320 238 311 160C308 95 259 48 180 48Z"/>
+<g id="front"><path d="M102 90q15-13 36-16" stroke="#ffe4e4" stroke-width="10"/>
+<g fill="#ff8997" stroke="none"><ellipse cx="91" cy="174" rx="21" ry="12"/><ellipse cx="269" cy="174" rx="21" ry="12"/></g>
+<g id="eyes" fill="#35201e" stroke="none"><ellipse cx="115" cy="146" rx="9" ry="13"/><ellipse cx="245" cy="146" rx="9" ry="13"/><g fill="white"><circle cx="112" cy="141" r="3"/><circle cx="242" cy="141" r="3"/></g></g>
+<path id="happy" d="M102 151q13-21 26 0M232 151q13-21 26 0" fill="none"/>
+<g id="nose"><rect x="131" y="153" width="98" height="57" rx="29" fill="#ff8196"/><path d="M163 177v10m34-10v10" stroke-width="10"/><path d="M151 168l7-4" stroke="#ffd2ce"/></g>
+<g id="nap"><path d="M101 146q14 14 28 0M231 146q14 14 28 0" fill="none"/><g id="bubble"><circle cx="220" cy="158" r="30" fill="#d4f6ff" fill-opacity=".8" stroke-width="3"/><path d="M225 138l8 6" stroke="white"/></g></g></g>
+<g id="back"><path d="M177 175c-47-6-16-52 7-23s-23 49-5 9q16-27 45-9" stroke-width="9" fill="none"/></g></g>
+</g>
+<path id="star" fill="#ff677a" d="M180 37Q145 17 160 5Q171-2 180 10Q189-2 200 5Q215 17 180 37Z"/>
+<path fill="#ffda68" stroke-width="3" d="M24 133q1 17 14 19-13 3-14 20-3-17-15-20 13-2 15-19M334 84q1 14 12 16-11 3-12 17-3-14-13-17 11-2 13-16"/>
+</g></svg>
+<footer>戳戳鼻子 · 来回摸头 · 左右拖动</footer>
+</main><script src="app.js"></script></html>
+<!--
+Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+-->

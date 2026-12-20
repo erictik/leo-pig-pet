@@ -1,0 +1,12 @@
+{
+  "name": "leo-pig-pet",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && cp src/index.html src/pig.woff2 dist/",
+    "build:web": "tsc -p tsconfig.web.json && cp src/pig.woff2 site/ && sed \"s|</main>|</main>|;s|</html>|<script src=\\\"web/tilt.js\\\"></script></html>|;s|src=\\\"app.js|src=\\\"src/app.js|\" src/index.html > site/index.html"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
