@@ -34,7 +34,9 @@ function grunt(high:boolean){
 const room=document.querySelector('main')!
 const clock=document.querySelector('time')!
 const notice=document.querySelector('aside')!
-let rotated=false,manual=false,messageTimer=0
+let lastInteraction=0
+let expressive=false
+let rotated=false,direction=0,messageTimer=0
 function message(text:string){
  notice.textContent=text
  clearTimeout(messageTimer)
@@ -90,16 +92,46 @@ const joint=(id:string,k:number)=>{
 }
 const torso=joint('pet',.14),face=joint('face',.22),ear=joint('flop',.095),tip=joint('upright',.12),nose=joint('snout',.19)
 const move=(x:number,y:number)=>'translate('+x+' '+y+')'
+let gazeX=0,gazeY=0
+const look=joint('eyes',.18)
+const eyeNodes=el('eyes').querySelectorAll('circle')
+const nosePath=el('nose').querySelector('path')!
+function gaze(x:number,y:number){
+ gazeX=x;gazeY=y;render()
+}
+scene.onpointerleave=()=>{if(!down)gaze(0,0)}
 let dx=0,dy=0,pull=false,raf=0,previous=0
 function draw(t:number){
  if(t-previous<13){raf=requestAnimationFrame(draw);return}
  previous=t
- const a=dx+angle*2
+ const detail=expressive&&!scene.classList.contains('sleep')
+ const a=(dx+angle*2)*(detail?.44:1)
+ const gx=detail?clamp(gazeX+dx*.85+angle,50):0
+ const gy=detail?clamp(gazeY+dy*.55,30):0
  let error=torso(a,dy,(x,y)=>move(x*.44,y*.5)+' rotate('+x*.21+' 180 245) scale(1 '+(1-y*.001)+')')
- error+=face(a*.29,dy*.24,move)
+ error+=face(a*.29+gx*.4,dy*.24+gy*.38,(x,y)=>{
+  const turn=clamp(x/30,1)
+  if(currentId==='leo-pig'){
+   const far=turn*turn*8
+   eyeNodes[0].setAttribute('cx',String(110+far))
+   eyeNodes[1].setAttribute('cx',String(250-far))
+   el('smile').setAttribute('transform',move(turn*4,y*.12))
+  }
+  return move(x,y)+' rotate('+turn*4+' 180 165)'
+ })
+ error+=look(gx*.15,gy*.22,(x,y)=>{
+  for(let i=0;i<eyeNodes.length;i++)eyeNodes[i].setAttribute('transform',move(x,y))
+  return ''
+ })
  error+=ear(a,dy,(x,y)=>'rotate('+(x*.43-y*.32)+' 120 78)')
  error+=tip(a,dy,(x,y)=>'rotate('+(x*.24+y*.26)+' 248 92)')
- error+=nose(pull?dx*.4:a*.075,pull?dy*.36:0,move)
+ error+=nose((pull?dx*.48:a*.075)+gx*.18,(pull?dy*.4:0)+gy*.16,(x,y)=>{
+  if(currentId==='leo-pig'){
+   const stretch=Math.min(14,Math.abs(x)*.34)
+   nosePath.setAttribute('d','M'+(135-stretch)+' 167 C136 '+(124+stretch*.4)+' 225 '+(124+stretch*.4)+' '+(225+stretch)+' 167 Q225 188 180 187 Q134 188 135 167Z')
+  }
+  return move(x,y)
+ })
  raf=error>.025?requestAnimationFrame(draw):0
 }
 function render(){if(!raf)raf=requestAnimationFrame(draw)}
@@ -125,10 +157,11 @@ function tilt(a:number){
 }
 let down:{id:number;x:number;y:number;head:boolean;moved:boolean;px:number;time:number}|undefined
 scene.onpointerdown=e=>{
+ lastInteraction=Date.now()
  if(down)return
  scene.setPointerCapture(e.pointerId)
  const box=scene.getBoundingClientRect()
- down={id:e.pointerId,x:e.clientX,y:e.clientY,head:rotated?box.right-e.clientX<box.height*.385:e.clientY<box.top+box.width*.385,moved:false,px:e.clientX,time:e.timeStamp}
+ down={id:e.pointerId,x:e.clientX,y:e.clientY,head:rotated?(direction>0?box.right-e.clientX:e.clientX-box.left)<box.height*.385:e.clientY<box.top+box.width*.385,moved:false,px:e.clientX,time:e.timeStamp}
  pull=el('nose').contains(e.target as Node)
  angle=0;rest()
  if(scene.classList.contains('sleep'))pose('','哼唧！')
@@ -136,9 +169,14 @@ scene.onpointerdown=e=>{
 }
 function rub(){react('joy','呼噜噜… 手别停呀 ♡')}
 scene.onpointermove=e=>{
+ if(!down&&expressive){
+  const b=scene.getBoundingClientRect()
+  const u=(e.clientX-b.left)/b.width-.5,v=(e.clientY-b.top)/b.height-.5
+  gaze((rotated?direction*v:u)*96,(rotated?-direction*u:v)*60)
+ }
  if(!down||down.id!==e.pointerId)return
  const scale=360/scene.clientWidth
- const x=(rotated?e.clientY-down.y:e.clientX-down.x)*scale,y=(rotated?down.x-e.clientX:e.clientY-down.y)*scale
+ const x=(rotated?direction*(e.clientY-down.y):e.clientX-down.x)*scale,y=(rotated?direction*(down.x-e.clientX):e.clientY-down.y)*scale
  if(!down.moved&&Math.abs(x)+Math.abs(y)<6)return
  if(!down.moved&&down.head)rub()
  down.moved=true
@@ -172,11 +210,20 @@ function frame(f:Frame){
  el('coat').setAttribute('fill',pack.color)
  root.querySelector('[data-node=nose] path')!.setAttribute('fill',pack.accent)
  el('feet').setAttribute('fill',pack.accent)
+ const feet=pack.feet.match(/M[^M]+/g)
+ if(feet&&feet.length===2){
+  const other=el('feet').cloneNode() as SVGPathElement
+  other.removeAttribute('data-node')
+  other.setAttribute('class','foot2')
+  other.setAttribute('d',feet[1])
+  el('feet').setAttribute('d',feet[0])
+  el('feet').parentNode!.appendChild(other)
+ }
 
  scene.setAttribute('aria-label',pack.name)
  clearTimeout(reset);count=0;pose('','摸摸头  戳戳鼻子');rest()
 
- return {frame,tilt,shake,root,busy:()=>!!down,wake:()=>{pose('','哼唧！');rest()}}
+ return {frame,tilt,shake,gaze,root,busy:()=>!!down,wake:()=>{pose('','哼唧！');rest()}}
 }
 const template=document.querySelector('section')!
 const pets=packs.map((pack,i)=>{
@@ -185,7 +232,7 @@ const pets=packs.map((pack,i)=>{
  const pet=createPet(root,i)
  const label=document.createElement('label')
  const check=document.createElement('input')
- check.type='checkbox';check.checked=i<2;root.hidden=!check.checked
+ check.type='checkbox';check.checked=pack.id==="leo-pig"||(!packs.some(p=>p.id==="leo-pig")&&i===0);root.hidden=!check.checked
  label.textContent=pack.name+' · '+pack.author
  label.appendChild(check)
  check.onchange=()=>{
@@ -198,40 +245,106 @@ const pets=packs.map((pack,i)=>{
  el('choices').appendChild(label)
  return pet
 })
-function frame(f:Frame){for(const pet of pets)pet.frame(f)}
+
+// Integrate only short, predominantly Z-axis turns. Ignore drift and reversals.
+let lastSample=0,started=0,angleZ=0,travel=0,settle=0
+function resetTurn(){
+ clearTimeout(settle)
+ started=angleZ=travel=lastSample=0
+}
+function observeTurn(z:number,y:number,x:number,now:number){
+ if(document.hidden||innerWidth>=innerHeight||!el('prefs').hidden||pets.some(p=>p.busy())){
+  resetTurn();return
+ }
+ const dt=lastSample?(now-lastSample)/1000:.06
+ lastSample=now
+ if(dt>.25||dt<0||!Number.isFinite(z)){resetTurn();return}
+ if(Math.abs(z)<.16)return
+ if(Math.abs(z)<Math.max(Math.abs(x),Math.abs(y))*.8){resetTurn();return}
+ if(!started)started=now
+ angleZ+=z*dt
+ travel+=Math.abs(z)*dt
+ clearTimeout(settle)
+ const duration=now-started
+ settle=window.setTimeout(()=>{
+  const turn=Math.sign(angleZ)
+  const size=Math.abs(angleZ)
+  if(duration>=90&&duration<=2400&&size>1.03&&size<2.13&&size>travel*.85&&
+     innerHeight>innerWidth&&!document.hidden&&el('prefs').hidden&&!pets.some(p=>p.busy())){
+   direction=direction===-turn?0:turn
+   layout()
+  }
+  resetTurn()
+ },380)
+}
+el('choices').hidden=pets.length===1
+let stroll=0
+function setStyle(detail:boolean){
+ expressive=detail
+ el('walk').setAttribute('aria-pressed',String(!detail))
+ el('look').setAttribute('aria-pressed',String(detail))
+ room.classList.remove('moving')
+ clearTimeout(stroll)
+ for(const pet of pets)pet.gaze(detail?-33:0,detail?-12:0)
+}
+el('walk').onclick=()=>setStyle(false)
+el('look').onclick=()=>setStyle(true)
+setStyle(document.body.getAttribute('data-style')==='look')
+function frame(f:Frame & {x?:number}){
+ observeTurn(f.z,f.y,f.x||0,performance.now())
+ for(const pet of pets)pet.frame(f)
+}
 function tilt(a:number){for(const pet of pets)if(!pet.root.hidden)pet.tilt(a)}
 function shake(v:number,n:number){for(const pet of pets)if(!pet.root.hidden&&!pet.busy())pet.shake(v,n)}
 function toggleSettings(){
  const panel=el('prefs')
  panel.hidden=!panel.hidden
+ resetTurn()
+ room.classList.toggle("editing",!panel.hidden)
+ el("gear").hidden=!panel.hidden
  el('gear').setAttribute('aria-expanded',String(!panel.hidden))
 }
 el('gear').onclick=el('close').onclick=toggleSettings
-land.onchange=()=>{manual=land.checked;layout()}
+land.onchange=()=>{direction=land.checked?1:0;layout()}
 function layout(){
  const visible=pets.filter(p=>!p.root.hidden)
  room.classList.toggle('multi',visible.length>1)
  document.querySelector('h1')!.textContent=visible.length>1?'桌边小伙伴':packs[pets.indexOf(visible[0])].name
  const limit=91/visible.length
- for(const pet of visible)pet.root.style.maxWidth=limit+(manual&&innerHeight>innerWidth?'vh':'vw')
- rotated=manual&&innerHeight>innerWidth
+ for(const pet of visible)pet.root.style.maxWidth=limit+(direction!==0&&innerHeight>innerWidth?'vh':'vw')
+ rotated=direction!==0&&innerHeight>innerWidth
+ land.checked=rotated||innerWidth>innerHeight
+ land.disabled=innerWidth>innerHeight
+ room.classList.toggle('reverse',rotated&&direction<0)
  room.classList.toggle('rotated',rotated)
  room.classList.toggle('wide',rotated||innerWidth>innerHeight)
 }
 layout()
-window.addEventListener('resize',layout)
+window.addEventListener('resize',()=>{resetTurn();if(innerWidth>innerHeight)direction=0;layout()})
+document.addEventListener('visibilitychange',resetTurn)
 function tick(){
  const date=new Date()
  clock.textContent=('0'+date.getHours()).slice(-2)+':'+('0'+date.getMinutes()).slice(-2)
  window.setTimeout(tick,60000-date.getSeconds()*1000-date.getMilliseconds())
 }
 tick()
+let beat=0
 setInterval(()=>{
- if(!document.hidden&&!pets.some(p=>p.busy())&&room.classList.contains('wide')){
-  room.classList.toggle('roam')
-  for(const pet of pets)if(!pet.root.hidden)pet.wake()
+ if(document.hidden||!el('prefs').hidden||pets.some(p=>p.busy()))return
+ beat++
+ const awake=pets.filter(p=>!p.root.hidden)
+ if(expressive){
+  const glance=[[28,-8],[-35,8],[0,0],[20,-16],[-30,0],[0,0]][beat%6]
+  for(const pet of awake)pet.gaze(glance[0],glance[1])
  }
-},48000)
+ if(beat%9!==2||Date.now()-lastInteraction<6500)return
+ for(const pet of awake)pet.wake()
+ if(!expressive&&room.classList.contains('wide')&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  room.classList.add('moving')
+  room.classList.toggle('roam')
+  stroll=window.setTimeout(()=>room.classList.remove('moving'),5440)
+ }
+},4000)
 function bindScreen(set:(on:boolean)=>Promise<unknown>){
  let queue=Promise.resolve()
  function sync(){
